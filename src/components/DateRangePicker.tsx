@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
-import { Budget } from '../types';
-import { monthsBetween, addMonths, formatDateRange, todayISO } from '../lib/dates';
+import React, { useState } from "react";
+import { Budget } from "../types";
+import {
+  monthsBetween,
+  addMonths,
+  formatDateRange,
+  todayISO,
+} from "../lib/dates";
+import { CalendarDays, Clock } from "lucide-react";
 
 const PRESETS = [
-  { label: 'Summer',      months: 3 },
-  { label: 'Internship',  months: 6 },
-  { label: 'School Year', months: 9 },
-  { label: 'Full Year',   months: 12 },
+  { label: "Summer", months: 3 },
+  { label: "Internship", months: 6 },
+  { label: "School Year", months: 9 },
+  { label: "Full Year", months: 12 },
 ];
 
 interface DateRangePickerProps {
@@ -14,30 +20,35 @@ interface DateRangePickerProps {
   onRangeChange: (b: Budget) => void;
 }
 
-export default function DateRangePicker({ budget, onRangeChange }: DateRangePickerProps) {
+export default function DateRangePicker({
+  budget,
+  onRangeChange,
+}: DateRangePickerProps) {
   const [showDates, setShowDates] = useState(Boolean(budget.startDate));
-  const [dateError, setDateError] = useState('');
+  const [dateError, setDateError] = useState("");
 
   const { durationMonths, startDate, endDate } = budget;
 
   // Active preset: matches duration AND dates are set
-  const activePreset = PRESETS.find(p => p.months === durationMonths && startDate && endDate);
+  const activePreset = PRESETS.find(
+    (p) => p.months === durationMonths && startDate && endDate,
+  );
 
   function applyPreset(months: number) {
     const today = todayISO();
     const end = addMonths(today, months);
     onRangeChange({ durationMonths: months, startDate: today, endDate: end });
     setShowDates(true);
-    setDateError('');
+    setDateError("");
   }
 
   function handleStartChange(val: string) {
-    const end = endDate ?? '';
+    const end = endDate ?? "";
     if (val && end && val >= end) {
-      setDateError('End must be after start');
+      setDateError("End must be after start");
       return;
     }
-    setDateError('');
+    setDateError("");
     if (val && end) {
       const months = monthsBetween(val, end);
       onRangeChange({ durationMonths: months, startDate: val, endDate: end });
@@ -47,12 +58,12 @@ export default function DateRangePicker({ budget, onRangeChange }: DateRangePick
   }
 
   function handleEndChange(val: string) {
-    const start = startDate ?? '';
+    const start = startDate ?? "";
     if (start && val && val <= start) {
-      setDateError('End must be after start');
+      setDateError("End must be after start");
       return;
     }
-    setDateError('');
+    setDateError("");
     if (start && val) {
       const months = monthsBetween(start, val);
       onRangeChange({ durationMonths: months, startDate: start, endDate: val });
@@ -70,29 +81,39 @@ export default function DateRangePicker({ budget, onRangeChange }: DateRangePick
     } else {
       onRangeChange({ durationMonths: safe });
     }
-    setDateError('');
+    setDateError("");
   }
 
-  const summaryText = startDate && endDate
-    ? `${durationMonths} month${durationMonths !== 1 ? 's' : ''} · ${formatDateRange(startDate, endDate)}`
-    : `${durationMonths} month${durationMonths !== 1 ? 's' : ''}`;
+  const summaryText =
+    startDate && endDate
+      ? `${durationMonths} month${durationMonths !== 1 ? "s" : ""} · ${formatDateRange(startDate, endDate)}`
+      : `${durationMonths} month${durationMonths !== 1 ? "s" : ""}`;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       {/* Preset pills */}
-      <div className="flex flex-wrap gap-1">
-        {PRESETS.map(p => (
+      <div className="grid grid-cols-2 gap-2">
+        {PRESETS.map((p) => (
           <button
             key={p.months}
             type="button"
             onClick={() => applyPreset(p.months)}
-            className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
+            className={`text-[11px] px-3 py-1.5 rounded-lg border transition-all duration-200 text-left flex flex-col gap-0.5 ${
               activePreset?.months === p.months
-                ? 'bg-blue-600 text-white border-blue-600 font-medium'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400 hover:text-blue-600'
+                ? "bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-200 font-semibold translate-y-[-1px]"
+                : "bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50"
             }`}
           >
-            {p.label} · {p.months}mo
+            <span
+              className={
+                activePreset?.months === p.months
+                  ? "text-blue-100 font-medium"
+                  : "text-slate-400"
+              }
+            >
+              {p.label}
+            </span>
+            <span className="text-xs">{p.months} months</span>
           </button>
         ))}
       </div>
@@ -102,60 +123,72 @@ export default function DateRangePicker({ budget, onRangeChange }: DateRangePick
         <button
           type="button"
           onClick={() => setShowDates(true)}
-          className="text-[11px] text-blue-600 hover:underline"
+          className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors pl-1"
         >
-          or pick custom dates →
+          <CalendarDays size={13} />
+          Pick custom dates →
         </button>
       )}
 
       {showDates && (
-        <div className="space-y-1.5">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-[10px] text-slate-500 block mb-0.5">Start Date</label>
+        <div className="space-y-3 p-3 bg-slate-50/50 rounded-xl border border-slate-100 border-dashed">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-tight block ml-0.5">
+                Start Date
+              </label>
               <input
                 type="date"
-                value={startDate ?? ''}
-                onChange={e => handleStartChange(e.target.value)}
-                className="input-base text-[11px] py-0.5 w-full"
+                value={startDate ?? ""}
+                onChange={(e) => handleStartChange(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded-lg text-xs py-1.5 px-2 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
               />
             </div>
-            <div>
-              <label className="text-[10px] text-slate-500 block mb-0.5">End Date</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-tight block ml-0.5">
+                End Date
+              </label>
               <input
                 type="date"
-                value={endDate ?? ''}
-                onChange={e => handleEndChange(e.target.value)}
+                value={endDate ?? ""}
+                onChange={(e) => handleEndChange(e.target.value)}
                 min={startDate ?? undefined}
-                className="input-base text-[11px] py-0.5 w-full"
+                className="w-full bg-white border border-slate-200 rounded-lg text-xs py-1.5 px-2 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
               />
             </div>
           </div>
 
           {dateError && (
-            <p className="text-[10px] text-red-500">{dateError}</p>
+            <p className="text-[10px] text-red-500 font-medium px-1 flex items-center gap-1">
+              <span className="w-1 h-1 bg-red-500 rounded-full" />
+              {dateError}
+            </p>
           )}
 
           {/* Custom months fallback */}
           {!startDate && (
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-500 shrink-0">Or custom:</span>
+            <div className="flex items-center gap-2 pt-1">
+              <span className="text-[11px] text-slate-500 shrink-0">
+                Or custom months:
+              </span>
               <input
                 type="number"
                 min={1}
                 max={24}
                 value={durationMonths}
-                onChange={e => handleCustomMonths(Number(e.target.value))}
-                className="input-base text-[11px] py-0.5 w-14 text-center"
+                onChange={(e) => handleCustomMonths(Number(e.target.value))}
+                className="bg-white border border-slate-200 rounded-lg text-xs py-1 px-2 w-14 text-center focus:ring-2 focus:ring-blue-500/20 outline-none"
               />
-              <span className="text-[11px] text-slate-500">months</span>
             </div>
           )}
         </div>
       )}
 
       {/* Computed summary */}
-      <p className="text-[11px] text-slate-500 font-medium">{summaryText}</p>
+      <div className="flex items-center gap-2 px-1 pt-1 opacity-80">
+        <Clock size={12} className="text-slate-400" />
+        <p className="text-[11px] text-slate-600 font-bold">{summaryText}</p>
+      </div>
     </div>
   );
 }
