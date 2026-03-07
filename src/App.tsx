@@ -1,20 +1,29 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { Comparison, User } from './types';
-import { loadComparisons, saveComparisons, loadUser, saveUser, clearUser, generateId } from './lib/storage';
-import { getPreloadedComparison } from './lib/mockData';
-import { computeScores } from './lib/scoring';
-import { DEFAULT_WEIGHTS } from './types';
-import LoginPage from './components/LoginPage';
-import Dashboard from './components/Dashboard';
-import ComparisonView from './components/ComparisonView';
+import { useState, useEffect, useCallback } from "react";
+import type { Comparison, User } from "./types";
+import {
+  loadComparisons,
+  saveComparisons,
+  loadUser,
+  saveUser,
+  clearUser,
+  generateId,
+} from "./lib/storage";
+import { getPreloadedComparison } from "./lib/mockData";
+import { computeScores } from "./lib/scoring";
+import { DEFAULT_WEIGHTS } from "./types";
+import LoginPage from "./components/LoginPage";
+import Dashboard from "./components/Dashboard";
+import ComparisonView from "./components/ComparisonView";
 
-type View = 'login' | 'dashboard' | 'comparison';
+type View = "login" | "dashboard" | "comparison";
 
 export default function App() {
-  const [view, setView] = useState<View>('login');
+  const [view, setView] = useState<View>("login");
   const [user, setUser] = useState<User | null>(null);
   const [comparisons, setComparisons] = useState<Comparison[]>([]);
-  const [currentComparisonId, setCurrentComparisonId] = useState<string | null>(null);
+  const [currentComparisonId, setCurrentComparisonId] = useState<string | null>(
+    null,
+  );
 
   // ── Bootstrap ─────────────────────────────────────────────
   useEffect(() => {
@@ -22,7 +31,7 @@ export default function App() {
     if (savedUser) {
       setUser(savedUser);
       initComparisons();
-      setView('dashboard');
+      setView("dashboard");
     }
   }, []);
 
@@ -46,7 +55,7 @@ export default function App() {
     setUser(u);
     saveUser(u);
     initComparisons();
-    setView('dashboard');
+    setView("dashboard");
   }
 
   function handleLogout() {
@@ -54,15 +63,15 @@ export default function App() {
     setUser(null);
     setComparisons([]);
     setCurrentComparisonId(null);
-    setView('login');
+    setView("login");
   }
 
   // ── Comparison CRUD ───────────────────────────────────────
-  function handleNewComparison() {
+  function handleNewComparison(name?: string) {
     const now = new Date().toISOString();
     const newComp: Comparison = {
       id: generateId(),
-      name: `Comparison ${comparisons.length + 1}`,
+      name: name || `Comparison ${comparisons.length + 1}`,
       listings: [],
       weights: { ...DEFAULT_WEIGHTS },
       createdAt: now,
@@ -71,27 +80,32 @@ export default function App() {
     const updated = [newComp, ...comparisons];
     setComparisons(updated);
     setCurrentComparisonId(newComp.id);
-    setView('comparison');
+    setView("comparison");
   }
 
   function handleOpenComparison(id: string) {
     setCurrentComparisonId(id);
-    setView('comparison');
+    setView("comparison");
   }
 
-  const handleUpdateComparison = useCallback((updated: Comparison) => {
-    setComparisons((prev) =>
-      prev.map((c) =>
-        c.id === updated.id ? { ...updated, updatedAt: new Date().toISOString() } : c
-      )
-    );
-  }, []);
+  const handleUpdateComparison = useCallback(
+    (id: string, updater: (prev: Comparison) => Comparison) => {
+      setComparisons((prev) =>
+        prev.map((c) =>
+          c.id === id
+            ? { ...updater(c), updatedAt: new Date().toISOString() }
+            : c,
+        ),
+      );
+    },
+    [],
+  );
 
   function handleRenameComparison(id: string, name: string) {
     setComparisons((prev) =>
       prev.map((c) =>
-        c.id === id ? { ...c, name, updatedAt: new Date().toISOString() } : c
-      )
+        c.id === id ? { ...c, name, updatedAt: new Date().toISOString() } : c,
+      ),
     );
   }
 
@@ -104,21 +118,21 @@ export default function App() {
     });
     if (currentComparisonId === id) {
       setCurrentComparisonId(null);
-      setView('dashboard');
+      setView("dashboard");
     }
   }
 
   function handleBackToDashboard() {
     setCurrentComparisonId(null);
-    setView('dashboard');
+    setView("dashboard");
   }
 
   // ── Render ────────────────────────────────────────────────
-  if (view === 'login') {
+  if (view === "login") {
     return <LoginPage onLogin={handleLogin} />;
   }
 
-  if (view === 'dashboard' && user) {
+  if (view === "dashboard" && user) {
     return (
       <Dashboard
         comparisons={comparisons}
@@ -132,11 +146,11 @@ export default function App() {
     );
   }
 
-  if (view === 'comparison' && currentComparisonId) {
+  if (view === "comparison" && currentComparisonId) {
     const comparison = comparisons.find((c) => c.id === currentComparisonId);
     if (!comparison) {
       // Comparison was deleted; go back
-      setView('dashboard');
+      setView("dashboard");
       return null;
     }
     return (
