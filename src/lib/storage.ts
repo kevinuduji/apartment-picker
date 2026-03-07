@@ -1,4 +1,4 @@
-import type { Comparison, Listing, AmenityItem, User } from '../types';
+import type { Comparison, Listing, AmenityItem, User, Destination } from '../types';
 import { migrateStringAmenities } from './amenities';
 
 const COMPARISONS_KEY = 'nestiq_comparisons';
@@ -22,7 +22,16 @@ function migrateListing(l: Listing): Listing {
 }
 
 function migrateComparison(c: Comparison): Comparison {
-  return { ...c, listings: c.listings.map(migrateListing) };
+  const migrated: Comparison = { ...c, listings: c.listings.map(migrateListing) };
+  if (migrated.destinations) {
+    migrated.destinations = migrated.destinations.filter(
+      (d): d is Destination =>
+        typeof d === 'object' && d !== null &&
+        typeof (d as Destination).id === 'string' &&
+        typeof (d as Destination).geocodeStatus === 'string'
+    );
+  }
+  return migrated;
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────
