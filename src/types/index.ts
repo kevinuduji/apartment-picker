@@ -1,9 +1,36 @@
+// ── Geocoding / Distance types ──────────────────────────────────────────────
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+export interface Destination {
+  id: string;
+  label: string;           // e.g. "Work", "School", "Gym"
+  address: string;         // raw user input
+  coords?: LatLng;         // resolved by Nominatim
+  geocodeStatus: 'idle' | 'loading' | 'ok' | 'error';
+  geocodeError?: string;
+}
+
+export interface ListingDistances {
+  distances: Record<string, number>; // destinationId -> km (straight-line)
+  avgKm: number;                     // average across all destinations
+}
+
 export interface ComputedScores {
   price: number;       // 0-100, higher = cheaper (better)
   commute: number;     // 0-100, higher = shorter commute (better)
   sqft: number;        // 0-100, higher = more space (better)
   safety: number;      // 0-100, higher = safer (better)
   amenities: number;   // 0-100, higher = more amenities (better)
+  bathrooms: number;   // 0-100, higher = more/better ratio
+  roommates: number;   // 0-100, higher = preferred roommates count
+  aesthetic: number;    // 0-100, higher = better look
+  furnished: number;    // 0-100, higher = furnished/better furniture
+  quality: number;      // 0-100, higher = better building quality
+  centralized: number;  // 0-100, higher = more centralized
 }
 
 export interface Weights {
@@ -12,6 +39,12 @@ export interface Weights {
   sqft: number;      // 0-10
   safety: number;    // 0-10
   amenities: number; // 0-10
+  bathrooms: number;
+  roommates: number;
+  aesthetic: number;
+  furnished: number;
+  quality: number;
+  centralized: number;
 }
 
 // ── Amenity types ──────────────────────────────────────────────────────────
@@ -61,18 +94,31 @@ export interface Listing {
   sqft: number;
   bedrooms: number;
   bathrooms: number;
+  roommatesCount: number;     // current/expected total roommates
+  aestheticRating: number;    // 1-10
+  isFurnished: boolean;
+  buildingQuality: number;    // 1-10
   amenities: AmenityItem[];   // CHANGED from string[]
   safetyScore: number;        // 1-10 (10 = safest)
   commuteMinutes: number;     // minutes to commute hub
   notes: string;
+  userRating?: number;        // 1-5 stars
   platform: string;           // StreetEasy, Zillow, etc.
   addedAt: string;            // ISO date
+  startDate?: string;         // "YYYY-MM-DD"
+  endDate?: string;           // "YYYY-MM-DD"
   utilitiesMonthly?: number;  // estimated monthly utilities in $
   depositMonths?: number;     // security deposit as N × monthly rent (default 1)
   brokerFeeMonths?: number;   // broker fee as N × monthly rent (default 0)
   correctionNotes?: CorrectionNote[];
   scores?: ComputedScores;
   weightedTotal?: number;     // 0-100
+  coords?: LatLng;            // geocoded apartment coordinates
+  distanceData?: ListingDistances; // computed straight-line distances to destinations
+  centralizedRating?: number; // 1-10
+  foodSpotsNearby?: number;
+  funLocationsNearby?: number;
+  populationDensity?: number;
 }
 
 export interface RankedListing {
@@ -102,10 +148,12 @@ export interface Comparison {
   name: string;
   listings: Listing[];
   weights: Weights;
+  activeWeights?: (keyof Weights)[];
   aiRecommendation?: AIRecommendation;
   budget?: Budget;
   roommates?: Roommate[];
   roommateData?: Record<string, ListingRoommateData>; // key = listingId
+  destinations?: Destination[];
   createdAt: string;
   updatedAt: string;
 }
@@ -128,6 +176,12 @@ export const DEFAULT_WEIGHTS: Weights = {
   sqft: 5,
   safety: 6,
   amenities: 4,
+  bathrooms: 5,
+  roommates: 6,
+  aesthetic: 4,
+  furnished: 3,
+  quality: 5,
+  centralized: 5,
 };
 
 export const WEIGHT_LABELS: Record<keyof Weights, string> = {
@@ -136,7 +190,15 @@ export const WEIGHT_LABELS: Record<keyof Weights, string> = {
   sqft: 'Square Footage',
   safety: 'Safety',
   amenities: 'Amenities',
+  bathrooms: 'Bathrooms',
+  roommates: 'Roommates',
+  aesthetic: 'Aesthetic',
+  furnished: 'Furnished',
+  quality: 'Building Quality',
+  centralized: 'Centralized',
 };
+
+export const WEIGHT_KEYS = Object.keys(WEIGHT_LABELS) as (keyof Weights)[];
 
 export const WEIGHT_DESCRIPTIONS: Record<keyof Weights, string> = {
   price: 'How much monthly rent matters to you',
@@ -144,4 +206,10 @@ export const WEIGHT_DESCRIPTIONS: Record<keyof Weights, string> = {
   sqft: 'How much living space matters',
   safety: 'Neighborhood safety importance',
   amenities: 'Value of building amenities',
+  bathrooms: 'Preferred number of bathrooms',
+  roommates: 'Preference for fewer roommates',
+  aesthetic: 'How much the look/style matters',
+  furnished: 'Importance of the place being furnished',
+  quality: 'Overall building maintenance and quality',
+  centralized: 'How populated and close to food/fun the area is',
 };
