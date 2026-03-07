@@ -14,6 +14,8 @@ import {
   MapPin,
   LayoutList,
   LayoutGrid,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   Comparison,
@@ -69,10 +71,10 @@ const COLUMNS = [
 
 function ScoreBar({ value, color }: { value: number; color: string }) {
   return (
-    <div className="score-bar w-full">
+    <div className="score-bar w-full h-[3px] bg-gray-100 rounded-full overflow-hidden">
       <div
-        className={`score-bar-fill ${color}`}
-        style={{ width: `${value}%` }}
+        className="h-full rounded-full transition-all duration-500"
+        style={{ width: `${value}%`, backgroundColor: color }}
       />
     </div>
   );
@@ -89,9 +91,10 @@ export default function ComparisonView({
   const [sortKey, setSortKey] = useState<string>("weightedTotal");
   const [sortAsc, setSortAsc] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [panelWidth, setPanelWidth] = useState(320);
+  const [panelWidth, setPanelWidth] = useState(360);
   const [isResizing, setIsResizing] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "cards">("list");
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const startResizing = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -528,83 +531,61 @@ export default function ComparisonView({
   return (
     <div className="flex flex-col h-screen bg-gray-50">
       {/* Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-gray-200 flex-shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-100 flex-shrink-0">
+        <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
+            className="flex items-center justify-center w-8 h-8 rounded-full text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition-all"
+            title="Back to comparisons"
           >
-            <ArrowLeft size={13} />
-            Comparisons
+            <ArrowLeft size={16} />
           </button>
-          <span className="text-gray-300">/</span>
-          <span className="text-sm font-semibold text-gray-900 truncate max-w-xs">
-            {comparison.name}
-          </span>
-          <span className="text-xs text-gray-400">
-            {listings.length} listing{listings.length !== 1 ? "s" : ""}
-          </span>
+          <div className="flex flex-col">
+            <h1 className="text-base font-semibold text-gray-900 leading-tight">
+              {comparison.name}
+            </h1>
+            <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">
+              {listings.length} listing{listings.length !== 1 ? "s" : ""}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
           {/* Panel toggles */}
-          <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
-            <button
-              onClick={() => setRightPanel("weights")}
-              className={`flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${
-                rightPanel === "weights"
-                  ? "bg-white shadow-sm text-gray-800 font-medium"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <BarChart3 size={11} /> Weights
-            </button>
-            <button
-              onClick={() => setRightPanel("ai")}
-              className={`flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${
-                rightPanel === "ai"
-                  ? "bg-white shadow-sm text-gray-800 font-medium"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Sparkles size={11} /> AI
-            </button>
-            <button
-              onClick={() => setRightPanel("budget")}
-              className={`flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${
-                rightPanel === "budget"
-                  ? "bg-white shadow-sm text-gray-800 font-medium"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Calculator size={11} /> Budget
-            </button>
-            <button
-              onClick={() => setRightPanel("roommates")}
-              className={`flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${
-                rightPanel === "roommates"
-                  ? "bg-white shadow-sm text-gray-800 font-medium"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Users size={11} /> Roommates
-            </button>
-            <button
-              onClick={() => setRightPanel("destinations")}
-              className={`flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${
-                rightPanel === "destinations"
-                  ? "bg-white shadow-sm text-gray-800 font-medium"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <MapPin size={11} /> Destinations
-            </button>
+          <div className="flex items-center p-0.5 bg-gray-100/80 rounded-lg">
+            {(
+              [
+                { id: "weights", icon: BarChart3, label: "Weights" },
+                { id: "ai", icon: Sparkles, label: "AI" },
+                { id: "budget", icon: Calculator, label: "Budget" },
+                { id: "roommates", icon: Users, label: "Roommates" },
+                { id: "destinations", icon: MapPin, label: "Destinations" },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                onClick={() => {
+                  setRightPanel(p.id);
+                  setIsSidebarCollapsed(false);
+                }}
+                className={`flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-md transition-all ${
+                  rightPanel === p.id && !isSidebarCollapsed
+                    ? "bg-white shadow-sm text-blue-600 font-semibold"
+                    : "text-gray-500 hover:text-gray-700 font-medium"
+                }`}
+              >
+                <p.icon size={13} />
+                <span className="hidden md:inline">{p.label}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5 mr-2">
+          <div className="h-4 w-[1px] bg-gray-200 mx-1" />
+
+          <div className="flex items-center p-0.5 bg-gray-100/80 rounded-lg">
             <button
               onClick={() => setViewMode("list")}
-              className={`p-1.5 rounded transition-all ${
+              className={`p-1.5 rounded-md transition-all ${
                 viewMode === "list"
                   ? "bg-white shadow-sm text-blue-600"
                   : "text-gray-400 hover:text-gray-600"
@@ -615,7 +596,7 @@ export default function ComparisonView({
             </button>
             <button
               onClick={() => setViewMode("cards")}
-              className={`p-1.5 rounded transition-all ${
+              className={`p-1.5 rounded-md transition-all ${
                 viewMode === "cards"
                   ? "bg-white shadow-sm text-blue-600"
                   : "text-gray-400 hover:text-gray-600"
@@ -628,9 +609,9 @@ export default function ComparisonView({
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1 text-xs bg-blue-600 text-white font-medium px-3 py-1.5 rounded hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-1.5 text-xs bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-blue-700 transition-all shadow-sm active:scale-95"
           >
-            <Plus size={12} />
+            <Plus size={14} />
             Add Listing
           </button>
         </div>
@@ -753,61 +734,112 @@ export default function ComparisonView({
         </div>
 
         {/* Resize handle */}
-        <div
-          onMouseDown={startResizing}
-          className={`w-1 cursor-col-resize flex-shrink-0 hover:bg-blue-400 transition-colors z-20 relative ${isResizing ? "bg-blue-500" : "bg-gray-200"}`}
-        >
-          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-gray-300" />
-        </div>
+        {!isSidebarCollapsed && (
+          <div
+            onMouseDown={startResizing}
+            className={`w-1 cursor-col-resize flex-shrink-0 hover:bg-blue-400 transition-colors z-20 relative ${isResizing ? "bg-blue-500" : "bg-gray-200/50"}`}
+          >
+            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-gray-300/30" />
+          </div>
+        )}
 
         {/* Right panel */}
         <div
-          className="flex-shrink-0 bg-white overflow-y-auto shadow-[-4px_0_12px_rgba(0,0,0,0.02)]"
-          style={{ width: `${panelWidth}px` }}
+          className={`flex-shrink-0 bg-white shadow-[-4px_0_24px_rgba(0,0,0,0.04)] relative flex flex-col transition-all duration-300 ease-in-out ${isSidebarCollapsed ? "w-12" : ""}`}
+          style={{ width: isSidebarCollapsed ? "48px" : `${panelWidth}px` }}
         >
-          {rightPanel === "weights" && (
-            <WeightPanel
-              weights={weights}
-              activeWeights={comparison.activeWeights}
-              onChange={updateWeights}
-            />
-          )}
-          {rightPanel === "ai" && (
-            <AIPanel
-              listings={listings}
-              weights={weights}
-              budget={comparison.budget ?? { durationMonths: 3 }}
-              recommendation={comparison.aiRecommendation}
-              onRecommendationUpdate={handleRecommendationUpdate}
-              onEditListing={setEditingListingId}
-            />
-          )}
-          {rightPanel === "budget" && (
-            <BudgetPanel
-              listings={listings}
-              budget={comparison.budget ?? { durationMonths: 3 }}
-              onBudgetChange={handleBudgetChange}
-              onListingFinanceUpdate={handleListingFinanceUpdate}
-              onEditListing={setEditingListingId}
-            />
-          )}
-          {rightPanel === "roommates" && (
-            <RoommatePanel
-              listings={listings}
-              roommates={comparison.roommates ?? []}
-              roommateData={comparison.roommateData ?? {}}
-              budgetMonths={budgetMonths}
-              onRoommatesChange={handleRoommatesChange}
-              onRoommateDataChange={handleRoommateDataChange}
-              onEditListing={setEditingListingId}
-            />
-          )}
-          {rightPanel === "destinations" && (
-            <DestinationPanel
-              listings={listings}
-              destinations={comparison.destinations ?? []}
-              onUpdate={handleDestinationsAndListingsChange}
-            />
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="absolute -left-3 top-[10%] w-6 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-400 hover:text-blue-600 hover:border-blue-200 hover:shadow-sm transition-all z-30 group"
+            title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {isSidebarCollapsed ? (
+              <ChevronLeft
+                size={14}
+                className="group-hover:scale-110 transition-transform"
+              />
+            ) : (
+              <ChevronRight
+                size={14}
+                className="group-hover:scale-110 transition-transform"
+              />
+            )}
+          </button>
+
+          {isSidebarCollapsed ? (
+            <div className="flex flex-col items-center py-6 gap-6">
+              {(
+                [
+                  { id: "weights", icon: BarChart3 },
+                  { id: "ai", icon: Sparkles },
+                  { id: "budget", icon: Calculator },
+                  { id: "roommates", icon: Users },
+                  { id: "destinations", icon: MapPin },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    setRightPanel(p.id);
+                    setIsSidebarCollapsed(false);
+                  }}
+                  className={`p-2 rounded-lg transition-all ${
+                    rightPanel === p.id
+                      ? "bg-blue-50 text-blue-600"
+                      : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  <p.icon size={18} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto">
+              {rightPanel === "weights" && (
+                <WeightPanel
+                  weights={weights}
+                  activeWeights={comparison.activeWeights}
+                  onChange={updateWeights}
+                />
+              )}
+              {rightPanel === "ai" && (
+                <AIPanel
+                  listings={listings}
+                  weights={weights}
+                  budget={comparison.budget ?? { durationMonths: 3 }}
+                  recommendation={comparison.aiRecommendation}
+                  onRecommendationUpdate={handleRecommendationUpdate}
+                  onEditListing={setEditingListingId}
+                />
+              )}
+              {rightPanel === "budget" && (
+                <BudgetPanel
+                  listings={listings}
+                  budget={comparison.budget ?? { durationMonths: 3 }}
+                  onBudgetChange={handleBudgetChange}
+                  onListingFinanceUpdate={handleListingFinanceUpdate}
+                  onEditListing={setEditingListingId}
+                />
+              )}
+              {rightPanel === "roommates" && (
+                <RoommatePanel
+                  listings={listings}
+                  roommates={comparison.roommates ?? []}
+                  roommateData={comparison.roommateData ?? {}}
+                  budgetMonths={budgetMonths}
+                  onRoommatesChange={handleRoommatesChange}
+                  onRoommateDataChange={handleRoommateDataChange}
+                  onEditListing={setEditingListingId}
+                />
+              )}
+              {rightPanel === "destinations" && (
+                <DestinationPanel
+                  listings={listings}
+                  destinations={comparison.destinations ?? []}
+                  onUpdate={handleDestinationsAndListingsChange}
+                />
+              )}
+            </div>
           )}
         </div>
       </div>

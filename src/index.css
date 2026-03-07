@@ -33,17 +33,16 @@
   }
 
   .data-table th {
-    @apply bg-gray-100 text-gray-500 font-medium text-left px-3 py-2 border-b border-r border-gray-200 uppercase tracking-wide whitespace-nowrap sticky top-0 z-10;
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    @apply bg-gray-50/50 text-gray-400 font-semibold text-left px-4 py-3 border-b border-gray-100 uppercase tracking-widest whitespace-nowrap sticky top-0 z-10 backdrop-blur-sm;
+    font-size: 10px;
   }
 
   .data-table th:first-child {
-    @apply pl-4;
+    @apply pl-6;
   }
 
   .data-table td {
-    @apply px-3 py-2 border-b border-r border-gray-100 align-middle;
+    @apply px-4 py-4 border-b border-gray-50 align-middle transition-colors text-gray-600 font-medium;
     max-width: 200px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -51,15 +50,15 @@
   }
 
   .data-table td:first-child {
-    @apply pl-4;
+    @apply pl-6;
   }
 
   .data-table tr:hover td {
-    @apply bg-blue-50/40;
+    @apply bg-blue-50/20 text-gray-900;
   }
 
   .data-table tr.selected td {
-    @apply bg-blue-50;
+    @apply bg-blue-50/40 text-blue-700;
   }
 
   /* Score pill */

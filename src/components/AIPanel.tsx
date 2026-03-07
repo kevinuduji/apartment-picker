@@ -108,10 +108,10 @@ export default function AIPanel({
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-2">
-          <Sparkles size={18} className="text-blue-500" />
-          <h3 className="text-sm font-bold text-gray-800 uppercase tracking-widest">
+          <Sparkles size={16} className="text-gray-400" />
+          <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
             AI Insights
           </h3>
         </div>
@@ -218,7 +218,7 @@ export default function AIPanel({
                     >
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="text-2xl leading-none flex-shrink-0 grayscale-[0.2]">
+                          <span className="text-xl leading-none flex-shrink-0 grayscale">
                             {medal}
                           </span>
                           <div className="min-w-0">
@@ -228,7 +228,10 @@ export default function AIPanel({
                             <div className="flex items-center gap-2 mt-0.5">
                               <p className="text-xs font-medium text-gray-500">
                                 ${listing.price.toLocaleString()}/mo ($
-                                {computeTotal(listing, budget).toLocaleString()}{" "}
+                                {computeTotal(
+                                  listing,
+                                  budget,
+                                ).toLocaleString()}{" "}
                                 total)
                               </p>
                               <span className="text-gray-300">•</span>
