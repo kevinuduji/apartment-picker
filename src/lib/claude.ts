@@ -69,6 +69,10 @@ Return a JSON object with these exact fields:
   "amenities": ["list", "of", "amenities"],
   "safetyScore": 7,
   "commuteMinutes": 25,
+  "roommatesCount": 0,
+  "aestheticRating": 8,
+  "isFurnished": true,
+  "buildingQuality": 7,
   "notes": "brief notes about the listing",
   "platform": "StreetEasy|Zillow|Apartments.com|etc"
 }
@@ -114,6 +118,10 @@ If you cannot access the URL or extract data, return:
         amenities: Array.isArray(data.amenities) ? migrateStringAmenities(data.amenities.map(String)) : [],
         safetyScore: Math.min(10, Math.max(1, Number(data.safetyScore ?? 5))),
         commuteMinutes: Number(data.commuteMinutes ?? 30),
+        roommatesCount: Number(data.roommatesCount ?? 0),
+        aestheticRating: Math.min(10, Math.max(1, Number(data.aestheticRating ?? 7))),
+        isFurnished: Boolean(data.isFurnished),
+        buildingQuality: Math.min(10, Math.max(1, Number(data.buildingQuality ?? 7))),
         notes: String(data.notes ?? ''),
         platform: String(data.platform ?? 'Unknown'),
       },
@@ -150,8 +158,12 @@ export async function generateAIRecommendation(
   - Location: ${l.neighborhood}, ${l.location}
   - Commute: ${l.commuteMinutes} min | Safety: ${l.safetyScore}/10
   - Amenities: ${l.amenities.map(a => getAmenityLabel(a.id)).join(', ') || 'none listed'}
-  - Weighted Score: ${score}/100
-  - Notes: ${l.notes || 'none'}`;
+  - Personal Rating: ${l.userRating ? `${l.userRating}/5 stars` : 'not rated'}
+  - Aesthetic: ${l.aestheticRating}/10 | Bldg Quality: ${l.buildingQuality}/10
+  - Roommates: ${l.roommatesCount} | Furnished: ${l.isFurnished ? 'Yes' : 'No'}
+  - Centrality Vibe: ${l.centralizedRating ?? 5}/10 | Pop Density: ${l.populationDensity ?? 'N/A'} | Food Spots: ${l.foodSpotsNearby ?? 'N/A'}
+  - User Review/Notes: ${l.notes || 'none'}
+  - Weighted Score: ${score}/100`;
     })
     .join('\n\n');
 
@@ -223,6 +235,64 @@ Order rankedListings from best (rank 1) to worst. Include ALL listings. Be speci
   }
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export async function chatWithAI(
+  messages: ChatMessage[],
+  listings: Listing[],
+  weights: Weights
+): Promise<string> {
+  const client = getClient();
+
+  if (!client) {
+    await sleep(800);
+    return "I'm in demo mode right now. Once you add an Anthropic API key, I can have a real conversation with you about these listings! For now, I can see you have " + listings.length + " options plugged in.";
+  }
+
+  const listingSummaries = listings
+    .map((l, i) => {
+      const score = l.weightedTotal ?? 0;
+      return `[${i + 1}] "${l.name}" (ID: ${l.id})
+  - Rent: $${l.price}/mo | Sqft: ${l.sqft} | ${l.bedrooms}BR/${l.bathrooms}BA
+  - Location: ${l.neighborhood}, ${l.location}
+  - Commute: ${l.commuteMinutes} min | Safety: ${l.safetyScore}/10
+  - Amenities: ${l.amenities.map(a => getAmenityLabel(a.id)).join(', ') || 'none listed'}
+  - Aesthetics: ${l.aestheticRating}/10 | Quality: ${l.buildingQuality}/10
+  - Centrality Vibe: ${l.centralizedRating ?? 5}/10
+  - Score: ${score}/100`;
+    })
+    .join('\n\n');
+
+  const weightSummary = Object.entries(weights)
+    .map(([k, v]) => `${k}: ${v}/10`)
+    .join(', ');
+
+  try {
+    const response = await client.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 1024,
+      system: `You are a helpful housing comparison assistant. You help users decide between different apartment listings based on their priorities.
+      
+CURRENT DATA:
+USER PRIORITIES: ${weightSummary}
+LISTINGS:
+${listingSummaries}
+
+Be concise, insightful, and help the user weigh trade-offs. Use markdown for formatting.`,
+      messages: messages.map(m => ({ role: m.role, content: m.content })),
+    });
+
+    const textBlock = response.content.find(b => b.type === 'text');
+    return textBlock?.type === 'text' ? textBlock.text : "I couldn't generate a response.";
+  } catch (err) {
+    console.error('Chat failed:', err);
+    return "Sorry, I ran into an error while trying to think.";
+  }
+}
+
 // ─────────────────────────────────────────────
 //  Mock helpers
 // ─────────────────────────────────────────────
@@ -247,6 +317,10 @@ function generateMockListing(url: string): Omit<Listing, 'id' | 'addedAt' | 'sco
     amenities: ([{ id: 'laundry_in_building' }, { id: 'pet_friendly' }] as AmenityItem[]).filter(() => Math.random() > 0.4),
     safetyScore: 5 + Math.floor(Math.random() * 5),
     commuteMinutes: 10 + Math.floor(Math.random() * 40),
+    roommatesCount: Math.floor(Math.random() * 3),
+    aestheticRating: 5 + Math.floor(Math.random() * 5),
+    isFurnished: Math.random() > 0.7,
+    buildingQuality: 5 + Math.floor(Math.random() * 5),
     notes: 'Extracted in demo mode — data is simulated.',
     platform: platforms[Math.floor(Math.random() * platforms.length)],
     utilitiesMonthly: 50 + Math.floor(Math.random() * 150),
@@ -274,7 +348,16 @@ function getMockRecommendationFull(listings: Listing[], weights: Weights): AIRec
 
   const top = sorted[0];
   const weightLabel: Record<string, string> = {
-    price: 'affordability', commute: 'commute time', sqft: 'space', safety: 'safety', amenities: 'amenities',
+    price: 'affordability',
+    commute: 'commute time',
+    sqft: 'space',
+    safety: 'safety',
+    amenities: 'amenities',
+    bathrooms: 'bathrooms',
+    roommates: 'roommate situation',
+    aesthetic: 'visual appeal',
+    furnished: 'furnished status',
+    quality: 'building quality',
   };
 
   return {
