@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Plus,
   Home,
@@ -8,15 +8,15 @@ import {
   Trash2,
   Clock,
   LayoutGrid,
-  CheckCircle2,
-} from 'lucide-react';
-import type { Comparison, User } from '../types';
+} from "lucide-react";
+import type { Comparison, User } from "../types";
+import NewComparisonModal from "./NewComparisonModal";
 
 interface DashboardProps {
   comparisons: Comparison[];
   user: User;
   onOpenComparison: (id: string) => void;
-  onNewComparison: () => void;
+  onNewComparison: (name?: string) => void;
   onRenameComparison: (id: string, name: string) => void;
   onDeleteComparison: (id: string) => void;
   onLogout: () => void;
@@ -27,33 +27,10 @@ function formatDate(iso: string): string {
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
   const diffDays = Math.floor(diffMs / 86400000);
-  if (diffDays === 0) return 'Today';
-  if (diffDays === 1) return 'Yesterday';
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
   if (diffDays < 7) return `${diffDays}d ago`;
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function getTopScore(comparison: Comparison): number | null {
-  const scores = comparison.listings
-    .map((l) => l.weightedTotal ?? 0)
-    .filter((s) => s > 0);
-  if (scores.length === 0) return null;
-  return Math.round(Math.max(...scores));
-}
-
-function ScoreBadge({ score }: { score: number }) {
-  const color =
-    score >= 75
-      ? 'bg-green-100 text-green-700'
-      : score >= 50
-      ? 'bg-yellow-100 text-yellow-700'
-      : 'bg-red-100 text-red-700';
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${color}`}>
-      <CheckCircle2 size={10} />
-      Top {score}
-    </span>
-  );
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function CardMenu({
@@ -150,127 +127,134 @@ export default function Dashboard({
   onDeleteComparison,
   onLogout,
 }: DashboardProps) {
+  const [showNewModal, setShowNewModal] = useState(false);
   const sortedComparisons = [...comparisons].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
+    <div className="flex h-screen bg-white overflow-hidden text-slate-800">
       {/* ── Sidebar ── */}
-      <aside className="w-56 bg-white border-r border-slate-200 flex flex-col shrink-0">
+      <aside className="w-56 bg-white border-r border-slate-100 flex flex-col shrink-0">
         {/* Logo */}
-        <div className="px-4 py-4 border-b border-slate-100">
+        <div className="px-6 py-6 border-b border-transparent">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center">
-              <Home size={14} className="text-white" />
+            <div className="w-6 h-6 rounded-md bg-black flex items-center justify-center">
+              <Home size={12} className="text-white" />
             </div>
-            <span className="font-bold text-slate-800 text-[15px] tracking-tight">NestIQ</span>
+            <span className="font-semibold tracking-tight text-[15px]">
+              NestIQ
+            </span>
           </div>
-          <p className="text-[10px] text-slate-400 mt-0.5 pl-9">Decision intelligence for renters</p>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-2 py-3 overflow-y-auto">
-          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-1.5">
-            Comparisons
+        <nav className="flex-1 px-4 py-8 overflow-y-auto">
+          <p className="text-[10px] font-medium text-slate-400 uppercase tracking-[0.1em] mb-3">
+            Projects
           </p>
           {sortedComparisons.length === 0 ? (
-            <p className="text-[11px] text-slate-400 px-2 py-2">No comparisons yet</p>
+            <p className="text-[12px] text-slate-400">No projects yet</p>
           ) : (
-            sortedComparisons.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => onOpenComparison(c.id)}
-                className="nav-item w-full text-left mb-0.5"
-              >
-                <LayoutGrid size={12} className="shrink-0 text-slate-400" />
-                <span className="truncate">{c.name}</span>
-              </button>
-            ))
+            <div className="space-y-1">
+              {sortedComparisons.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => onOpenComparison(c.id)}
+                  className="w-full text-left px-3 py-2.5 rounded-md text-[13px] font-medium text-slate-600 hover:text-black hover:bg-slate-50 transition-colors flex items-center gap-2"
+                >
+                  <span className="truncate">{c.name}</span>
+                </button>
+              ))}
+            </div>
           )}
         </nav>
 
         {/* User */}
-        <div className="border-t border-slate-100 px-3 py-3">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-[11px] font-bold shrink-0">
+        <div className="px-4 py-6 mt-auto">
+          <div className="flex items-center gap-3 mb-4 px-2">
+            <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[12px] font-medium shrink-0">
               {user.avatar}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[12px] font-semibold text-slate-800 truncate">{user.name}</p>
-              <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
+              <p className="text-[13px] font-medium truncate">{user.name}</p>
+              <p className="text-[11px] text-slate-400 truncate">
+                {user.email}
+              </p>
             </div>
           </div>
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-[12px] font-medium text-slate-500 hover:text-black hover:bg-slate-50 transition-colors"
           >
-            <LogOut size={11} /> Sign out
+            <LogOut size={14} /> Sign out
           </button>
         </div>
       </aside>
 
       {/* ── Main ── */}
-      <main className="flex-1 overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-8 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-[17px] font-bold text-slate-800">My Comparisons</h1>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              {comparisons.length === 0
-                ? 'No comparisons yet — create one to get started'
-                : `${comparisons.length} comparison${comparisons.length !== 1 ? 's' : ''}`}
-            </p>
+      <main className="flex-1 overflow-y-auto bg-slate-50/50">
+        <div className="max-w-6xl mx-auto w-full px-10 py-12">
+          {/* Header */}
+          <div className="flex items-end justify-between mb-12">
+            <div>
+              <h1 className="text-3xl font-medium tracking-tight mb-2">
+                Overview
+              </h1>
+              <p className="text-sm text-slate-500">
+                {comparisons.length === 0
+                  ? "Get started by creating a new project."
+                  : `You have ${comparisons.length} active project${comparisons.length !== 1 ? "s" : ""}.`}
+              </p>
+            </div>
+            <button
+              onClick={() => setShowNewModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium rounded-lg transition-colors shadow-sm"
+            >
+              <Plus size={15} />
+              New Comparison
+            </button>
           </div>
-          <button
-            onClick={onNewComparison}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium rounded-lg transition-colors shadow-sm"
-          >
-            <Plus size={15} />
-            New Comparison
-          </button>
-        </div>
 
-        <div className="px-8 py-6">
           {/* Empty State */}
           {comparisons.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center mb-5">
-                <LayoutGrid size={28} className="text-blue-600" />
+            <div className="flex flex-col items-center justify-center py-32 text-center rounded-2xl border border-dashed border-slate-200 bg-white">
+              <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-6 border border-slate-100">
+                <LayoutGrid size={24} className="text-slate-400" />
               </div>
-              <h2 className="text-[16px] font-bold text-slate-800 mb-2">
-                Create your first comparison
+              <h2 className="text-lg font-medium mb-2">
+                Create your first project
               </h2>
-              <p className="text-[13px] text-slate-500 max-w-sm mb-6">
-                Add apartments you're considering, set your priorities, and let AI rank them for
-                you.
+              <p className="text-sm text-slate-500 max-w-sm mb-8">
+                Organize your options and compare them side by side.
               </p>
               <button
-                onClick={onNewComparison}
-                className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium rounded-lg transition-colors shadow-sm"
+                onClick={() => setShowNewModal(true)}
+                className="flex items-center gap-2 px-6 py-3 bg-black hover:bg-slate-800 text-white text-sm font-medium rounded-full transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <Plus size={15} />
-                New Comparison
+                <Plus size={16} />
+                Get Started
               </button>
             </div>
           ) : (
             /* Cards Grid */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {sortedComparisons.map((c) => {
-                const topScore = getTopScore(c);
-                const hasAI = !!c.aiRecommendation;
-
-                return (
-                  <div
-                    key={c.id}
-                    onClick={() => onOpenComparison(c.id)}
-                    className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-blue-300 hover:shadow-md transition-all group animate-fadeIn"
-                  >
-                    {/* Card header */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
-                        <LayoutGrid size={17} className="text-blue-600" />
-                      </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {sortedComparisons.map((c) => (
+                <div
+                  key={c.id}
+                  onClick={() => onOpenComparison(c.id)}
+                  className="bg-white border border-slate-200/60 rounded-2xl p-6 cursor-pointer hover:border-black/10 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all group flex flex-col"
+                >
+                  {/* Card header */}
+                  <div className="flex items-start justify-between mb-6">
+                    <div>
+                      <h3 className="text-lg font-medium mb-1">{c.name}</h3>
+                      <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                        <Clock size={12} />
+                        Updated {formatDate(c.updatedAt)}
+                      </p>
+                    </div>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                       <CardMenu
                         comparisonId={c.id}
                         name={c.name}
@@ -278,70 +262,56 @@ export default function Dashboard({
                         onDelete={onDeleteComparison}
                       />
                     </div>
+                  </div>
 
-                    {/* Name */}
-                    <h3 className="font-semibold text-[13px] text-slate-800 mb-1 leading-tight group-hover:text-blue-700 transition-colors">
-                      {c.name}
-                    </h3>
-
-                    {/* Meta row */}
-                    <div className="flex items-center gap-2 flex-wrap mb-3">
-                      <span className="text-[11px] text-slate-500">
-                        {c.listings.length} listing{c.listings.length !== 1 ? 's' : ''}
-                      </span>
-                      {topScore !== null && <ScoreBadge score={topScore} />}
-                      {hasAI && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-medium">
-                          AI ✓
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Listing previews */}
-                    {c.listings.length > 0 && (
-                      <div className="space-y-1 mb-3">
-                        {c.listings.slice(0, 3).map((l) => (
-                          <div key={l.id} className="flex items-center justify-between">
-                            <span className="text-[11px] text-slate-600 truncate max-w-[130px]">
-                              {l.name}
-                            </span>
-                            <span className="text-[11px] text-slate-400 shrink-0">
-                              ${l.price.toLocaleString()}/mo
-                            </span>
-                          </div>
-                        ))}
-                        {c.listings.length > 3 && (
-                          <p className="text-[10px] text-slate-400">
-                            +{c.listings.length - 3} more
-                          </p>
-                        )}
+                  {/* Listings summary */}
+                  <div className="flex-1">
+                    {c.listings.length === 0 ? (
+                      <div className="h-full flex items-center text-sm text-slate-400 italic">
+                        Empty project
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="text-xs font-medium text-slate-400 uppercase tracking-widest">
+                          {c.listings.length} Option
+                          {c.listings.length !== 1 ? "s" : ""}
+                        </p>
+                        <div className="space-y-2">
+                          {c.listings.slice(0, 3).map((l) => (
+                            <div
+                              key={l.id}
+                              className="flex items-center justify-between text-sm"
+                            >
+                              <span className="truncate pr-4 text-slate-700">
+                                {l.name}
+                              </span>
+                              <span className="font-medium text-slate-900 shrink-0">
+                                ${l.price.toLocaleString()}
+                              </span>
+                            </div>
+                          ))}
+                          {c.listings.length > 3 && (
+                            <div className="text-xs text-slate-400 pt-2">
+                              + {c.listings.length - 3} more
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
-
-                    {/* Footer */}
-                    <div className="flex items-center gap-1 text-[10px] text-slate-400 pt-2 border-t border-slate-100">
-                      <Clock size={9} />
-                      <span>Updated {formatDate(c.updatedAt)}</span>
-                    </div>
                   </div>
-                );
-              })}
-
-              {/* New comparison card */}
-              <button
-                onClick={onNewComparison}
-                className="border-2 border-dashed border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:border-blue-300 hover:bg-blue-50 transition-all min-h-[160px] cursor-pointer group"
-              >
-                <div className="w-9 h-9 rounded-lg bg-slate-100 group-hover:bg-blue-100 flex items-center justify-center transition-colors">
-                  <Plus size={18} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
                 </div>
-                <span className="text-[12px] font-medium text-slate-400 group-hover:text-blue-600 transition-colors">
-                  New Comparison
-                </span>
-              </button>
+              ))}
             </div>
           )}
         </div>
+
+        {showNewModal && (
+          <NewComparisonModal
+            defaultName={`Comparison ${comparisons.length + 1}`}
+            onClose={() => setShowNewModal(false)}
+            onCreate={onNewComparison}
+          />
+        )}
       </main>
     </div>
   );
