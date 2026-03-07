@@ -26,6 +26,10 @@ export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' 
     utilitiesMonthly: 80,
     depositMonths: 1,
     brokerFeeMonths: 1,
+    roommatesCount: 0,
+    aestheticRating: 9,
+    isFurnished: false,
+    buildingQuality: 8,
   },
   'https://zillow.com/homedetails/brooklyn-williamsburg-loft/': {
     url: 'https://zillow.com/homedetails/brooklyn-williamsburg-loft/',
@@ -50,6 +54,10 @@ export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' 
     utilitiesMonthly: 150,
     depositMonths: 1,
     brokerFeeMonths: 0,
+    roommatesCount: 1,
+    aestheticRating: 10,
+    isFurnished: false,
+    buildingQuality: 7,
   },
   'https://apartments.com/chelsea-manhattan-studio/': {
     url: 'https://apartments.com/chelsea-manhattan-studio/',
@@ -73,6 +81,10 @@ export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' 
     utilitiesMonthly: 60,
     depositMonths: 1,
     brokerFeeMonths: 1,
+    roommatesCount: 0,
+    aestheticRating: 7,
+    isFurnished: true,
+    buildingQuality: 6,
   },
   'https://facebook.com/marketplace/item/nyc-astoria-2br-apt/': {
     url: 'https://facebook.com/marketplace/item/nyc-astoria-2br-apt/',
@@ -97,6 +109,10 @@ export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' 
     utilitiesMonthly: 200,
     depositMonths: 2,
     brokerFeeMonths: 0,
+    roommatesCount: 2,
+    aestheticRating: 6,
+    isFurnished: false,
+    buildingQuality: 7,
   },
   'https://newyork.craigslist.org/mnh/apa/d/midtown-east-1br/': {
     url: 'https://newyork.craigslist.org/mnh/apa/d/midtown-east-1br/',
@@ -122,6 +138,10 @@ export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' 
     utilitiesMonthly: 50,
     depositMonths: 1,
     brokerFeeMonths: 1,
+    roommatesCount: 0,
+    aestheticRating: 8,
+    isFurnished: false,
+    buildingQuality: 9,
   },
 };
 
