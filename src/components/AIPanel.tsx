@@ -123,7 +123,7 @@ export default function AIPanel({
                 : "bg-gray-100 text-gray-500 border border-gray-200"
             }`}
           >
-            {isRealMode() ? "✦ Live" : "Demo"}
+            {isRealMode() ? "✦ Live" : "Offline"}
           </span>
           <button
             onClick={handleGenerate}
@@ -297,7 +297,7 @@ export default function AIPanel({
               <p className="text-[10px] font-bold uppercase tracking-tighter text-gray-500">
                 {recommendation.isReal
                   ? "AI Powered Analysis"
-                  : "Static Demo Mode"}
+                  : "Simulated Analysis"}
               </p>
             </div>
             <p className="text-[10px] font-medium text-gray-400">

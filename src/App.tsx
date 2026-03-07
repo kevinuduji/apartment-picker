@@ -10,7 +10,7 @@ import {
 } from "./lib/storage";
 import { getPreloadedComparison } from "./lib/mockData";
 import { computeScores } from "./lib/scoring";
-import { DEFAULT_WEIGHTS } from "./types";
+import { DEFAULT_WEIGHTS, INITIAL_ACTIVE_WEIGHTS } from "./types";
 import LoginPage from "./components/LoginPage";
 import Dashboard from "./components/Dashboard";
 import ComparisonView from "./components/ComparisonView";
@@ -74,6 +74,7 @@ export default function App() {
       name: name || `Comparison ${comparisons.length + 1}`,
       listings: [],
       weights: { ...DEFAULT_WEIGHTS },
+      activeWeights: [...INITIAL_ACTIVE_WEIGHTS],
       createdAt: now,
       updatedAt: now,
     };

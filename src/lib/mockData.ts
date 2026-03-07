@@ -1,4 +1,4 @@
-import { Listing, Comparison, DEFAULT_WEIGHTS, AmenityItem } from '../types';
+import { Listing, Comparison, DEFAULT_WEIGHTS, INITIAL_ACTIVE_WEIGHTS, AmenityItem } from '../types';
 
 // Sample URL → Listing mappings (used when API key not present or URLs match)
 export const SAMPLE_URL_LISTINGS: Record<string, Omit<Listing, 'id' | 'addedAt' | 'scores' | 'weightedTotal'>> = {
@@ -175,6 +175,7 @@ export function getPreloadedComparison(): Comparison {
     name: 'NYC Summer 2024',
     listings,
     weights: { ...DEFAULT_WEIGHTS },
+    activeWeights: [...INITIAL_ACTIVE_WEIGHTS],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

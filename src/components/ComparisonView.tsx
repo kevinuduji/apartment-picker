@@ -16,6 +16,8 @@ import {
   LayoutGrid,
   ChevronLeft,
   ChevronRight,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
 import {
   Comparison,
@@ -579,6 +581,22 @@ export default function ComparisonView({
               </button>
             ))}
           </div>
+
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className={`p-2 rounded-lg transition-all ${
+              isSidebarCollapsed
+                ? "bg-blue-50 text-blue-600 shadow-inner"
+                : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            }`}
+            title={isSidebarCollapsed ? "Show Panel" : "Hide Panel"}
+          >
+            {isSidebarCollapsed ? (
+              <PanelRightOpen size={18} />
+            ) : (
+              <PanelRightClose size={18} />
+            )}
+          </button>
 
           <div className="h-4 w-[1px] bg-gray-200 mx-1" />
 

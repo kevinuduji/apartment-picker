@@ -200,6 +200,8 @@ export const WEIGHT_LABELS: Record<keyof Weights, string> = {
 
 export const WEIGHT_KEYS = Object.keys(WEIGHT_LABELS) as (keyof Weights)[];
 
+export const INITIAL_ACTIVE_WEIGHTS: (keyof Weights)[] = ["price", "commute", "sqft", "safety"];
+
 export const WEIGHT_DESCRIPTIONS: Record<keyof Weights, string> = {
   price: 'How much monthly rent matters to you',
   commute: 'Importance of a short commute',

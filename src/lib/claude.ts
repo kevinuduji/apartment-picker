@@ -27,7 +27,7 @@ export type ExtractionResult =
   | { ok: false; error: string };
 
 export async function extractListingFromUrl(url: string): Promise<ExtractionResult> {
-  // Check sample URL map first (works even with real API key, for demo purposes)
+  // Check sample URL map first (works even with real API key)
   const sample = SAMPLE_URL_LISTINGS[url];
   if (sample) {
     await sleep(800); // simulate network
@@ -249,7 +249,7 @@ export async function chatWithAI(
 
   if (!client) {
     await sleep(800);
-    return "I'm in demo mode right now. Once you add an Anthropic API key, I can have a real conversation with you about these listings! For now, I can see you have " + listings.length + " options plugged in.";
+    return "I'm in preview mode right now. Once you add an Anthropic API key, I can have a real conversation with you about these listings! For now, I can see you have " + listings.length + " options plugged in.";
   }
 
   const listingSummaries = listings
@@ -321,7 +321,7 @@ function generateMockListing(url: string): Omit<Listing, 'id' | 'addedAt' | 'sco
     aestheticRating: 5 + Math.floor(Math.random() * 5),
     isFurnished: Math.random() > 0.7,
     buildingQuality: 5 + Math.floor(Math.random() * 5),
-    notes: 'Extracted in demo mode — data is simulated.',
+    notes: 'Data is simulated.',
     platform: platforms[Math.floor(Math.random() * platforms.length)],
     utilitiesMonthly: 50 + Math.floor(Math.random() * 150),
     depositMonths: 1,
@@ -362,7 +362,7 @@ function getMockRecommendationFull(listings: Listing[], weights: Weights): AIRec
 
   return {
     rankedListings,
-    explanation: `Based on your priorities — where **${weightLabel[topWeight]}** carries the most weight — **${top.name}** emerges as the clear winner with a weighted score of **${top.weightedTotal}/100**.\n\nAt **$${top.price}/month** for **${top.sqft} sqft** in ${top.neighborhood}, it offers a strong balance across your key criteria. The ${top.commuteMinutes}-minute commute and ${top.safetyScore}/10 safety rating further support this recommendation.\n\n${sorted.length > 1 ? `The runner-up, **${sorted[1].name}**, scores ${sorted[1].weightedTotal}/100. It's worth considering if your priorities shift — especially if ${sorted[1].price < top.price ? `the $${top.price - sorted[1].price}/mo savings are meaningful to you` : `the extra ${sorted[1].sqft - top.sqft} sqft is valuable`}.` : ''}\n\nThis analysis is in **demo mode** — connect a real Anthropic API key for deeper, AI-powered insights.`,
+    explanation: `Based on your priorities — where **${weightLabel[topWeight]}** carries the most weight — **${top.name}** emerges as the clear winner with a weighted score of **${top.weightedTotal}/100**.\n\nAt **$${top.price}/month** for **${top.sqft} sqft** in ${top.neighborhood}, it offers a strong balance across your key criteria. The ${top.commuteMinutes}-minute commute and ${top.safetyScore}/10 safety rating further support this recommendation.\n\n${sorted.length > 1 ? `The runner-up, **${sorted[1].name}**, scores ${sorted[1].weightedTotal}/100. It's worth considering if your priorities shift — especially if ${sorted[1].price < top.price ? `the $${top.price - sorted[1].price}/mo savings are meaningful to you` : `the extra ${sorted[1].sqft - top.sqft} sqft is valuable`}.` : ''}\n\nThis analysis is in **preview mode** — connect a real Anthropic API key for deeper, AI-powered insights.`,
     keyInsight: `💡 Your top priority is **${weightLabel[topWeight]}** (weight ${weights[topWeight as keyof Weights]}/10). Try adjusting the weights in the panel to see how rankings shift.`,
     generatedAt: new Date().toISOString(),
     isReal: false,
@@ -375,7 +375,7 @@ export function isRealMode(): boolean {
 
 export function getExtractionTip(): string {
   if (!API_KEY) {
-    return 'Demo mode: Try a sample URL or add your VITE_ANTHROPIC_API_KEY for real extraction.';
+    return 'Preview mode: Try a sample URL or add your VITE_ANTHROPIC_API_KEY for real extraction.';
   }
   return 'AI-powered: Claude will extract listing data directly from the URL.';
 }

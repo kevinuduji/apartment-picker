@@ -284,7 +284,7 @@ export default function AddListingModal({
               {/* Sample URLs */}
               <div>
                 <p className="text-xs font-medium text-gray-500 mb-2">
-                  Sample URLs (demo mode)
+                  Sample URLs
                 </p>
                 <div className="space-y-1">
                   {SAMPLE_URLS.map((sample) => (

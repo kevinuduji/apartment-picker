@@ -5,6 +5,7 @@ import {
   WEIGHT_LABELS,
   WEIGHT_DESCRIPTIONS,
   WEIGHT_KEYS,
+  INITIAL_ACTIVE_WEIGHTS,
 } from "../types";
 
 interface WeightPanelProps {
@@ -68,7 +69,7 @@ export default function WeightPanel({
         quality: 5,
         centralized: 5,
       },
-      [...WEIGHT_KEYS],
+      [...INITIAL_ACTIVE_WEIGHTS],
     );
   }
 
@@ -125,22 +126,22 @@ export default function WeightPanel({
         </p>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {currentActive.map((key) => {
           const value = weights[key];
           return (
             <div key={key} className="bg-white group relative">
-              <div className="flex items-center justify-between mb-1.5 pr-6">
+              <div className="flex items-center justify-between mb-1 pr-6">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm leading-none">
                     {WEIGHT_ICONS[key]}
                   </span>
-                  <span className="text-xs font-medium text-gray-700">
+                  <span className="text-xs font-semibold text-gray-700">
                     {WEIGHT_LABELS[key]}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-semibold text-blue-600 w-4 text-right">
+                  <span className="text-[10px] font-mono font-bold text-blue-600 w-4 text-right">
                     {value}
                   </span>
                   <WeightBar value={value} />
@@ -153,9 +154,9 @@ export default function WeightPanel({
                 step={1}
                 value={value}
                 onChange={(e) => handleChange(key, Number(e.target.value))}
-                className="w-full"
+                className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
-              <p className="text-xs text-gray-400 mt-0.5 pr-6">
+              <p className="text-[10px] text-gray-400 leading-tight mt-1 pr-6 italic">
                 {WEIGHT_DESCRIPTIONS[key]}
               </p>
               <button
