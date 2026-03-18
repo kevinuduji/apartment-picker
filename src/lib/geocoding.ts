@@ -15,18 +15,62 @@ export interface PlaceSuggestion {
   category: string;     // e.g. "amenity", "place"
 }
 
+export interface SearchBias {
+  coords?: LatLng;
+  radiusKm?: number;
+}
+
+/** 
+ * Returns a search bias point based on currently known listings and destinations.
+ * This center-biases new searches toward the user's current project area.
+ */
+export function getComparisonBias(listings: Listing[], destinations?: Destination[]): SearchBias | undefined {
+  const points = [
+    ...listings.filter(l => l.coords).map(l => l.coords!),
+    ...(destinations || []).filter(d => d.coords).map(d => d.coords!)
+  ];
+
+  if (points.length === 0) return undefined;
+
+  // Average coords 
+  const lat = points.reduce((acc, p) => acc + p.lat, 0) / points.length;
+  const lng = points.reduce((acc, p) => acc + p.lng, 0) / points.length;
+  return { coords: { lat, lng } };
+}
+
 /**
  * Search for place suggestions using Nominatim.
  * Returns up to 5 results. Intended for autocomplete (debounce before calling).
+ * An optional bias can be provided to prefer results near a certain location.
  */
-export async function searchPlaces(query: string): Promise<PlaceSuggestion[]> {
-  if (query.trim().length < 2) return [];
-  const params = new URLSearchParams({
-    q: query,
+export async function searchPlaces(query: string, bias?: SearchBias): Promise<PlaceSuggestion[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+  
+  const urlParams: Record<string, string> = {
+    q: trimmed,
     format: 'json',
     limit: '5',
     addressdetails: '1',
-  });
+  };
+
+  // DISCERNMENT: If the user specifically typed a ZIP code or what looks like 
+  // a city search (long name, or includes a different state), we might skip 
+  // biasing. For now, we skip bias if it's a numeric postal code or if it's 
+  // very likely they are looking for a distant place.
+  const looksLikePostal = /^\d{5}(-\d{4})?$/.test(trimmed);
+  
+  if (bias?.coords && !looksLikePostal) {
+    // Biasing via viewbox. 1 degree is roughly 111km.
+    // We use a default 50km radius for biasing.
+    const delta = (bias.radiusKm || 50) / 111;
+    const { lat, lng } = bias.coords;
+    // viewbox=<x1>,<y1>,<x2>,<y2> where x is longitude and y is latitude
+    urlParams.viewbox = `${lng - delta},${lat + delta},${lng + delta},${lat - delta}`;
+    // Note: Do NOT set bounded=1 so that specific distant queries still work.
+  }
+
+  const params = new URLSearchParams(urlParams);
   try {
     const res = await fetch(`${NOMINATIM_BASE}?${params.toString()}`, {
       headers: NOMINATIM_HEADERS,

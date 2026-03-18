@@ -17,6 +17,7 @@ import {
   recomputeAllDistances,
   formatDistance,
   searchPlaces,
+  getComparisonBias,
 } from "../lib/geocoding";
 import { generateId } from "../lib/storage";
 
@@ -92,7 +93,8 @@ export default function DestinationPanel({
 
     let cancelled = false;
     setSearching(true);
-    searchPlaces(debouncedAddress).then((results) => {
+    const bias = getComparisonBias(listings, destinations);
+    searchPlaces(debouncedAddress, bias).then((results) => {
       if (!cancelled) {
         setSuggestions(results);
         setShowSuggestions(results.length > 0);
